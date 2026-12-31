@@ -245,6 +245,13 @@ class RulesTest(unittest.TestCase):
     def test_resolving_references_pass(self):
         self.assertEqual(self._problems(self.SPEC, self.SOURCE), [])
 
+    def test_missing_tests_column(self):
+        spec = self.SPEC.replace(" `Releases.t.sol`, `test_Open_*` |", "")
+        self.assertIn("REL-1: names no test", self._problems(spec, self.SOURCE))
+
+    def test_empty_specification(self):
+        self.assertIn("no rules found", self._problems("", self.SOURCE))
+
     def test_missing_function_file_and_glob_are_reported(self):
         spec = self.SPEC.replace("test_Open_RevertsWhileOpen", "test_Gone").replace("Releases.t.sol", "Nope.t.sol")
         problems = self._problems(spec, self.SOURCE.replace("test_Open_RevertsWhileOpen", "test_Other"))

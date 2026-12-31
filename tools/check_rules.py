@@ -53,6 +53,8 @@ def parse_rules(text: str) -> tuple[dict[str, str], set[str]]:
         cells = [c.strip() for c in m.group(2).split("|")]
         if len(cells) >= 2:
             tests[rule] = cells[-1]
+        elif not rule.startswith("INV-"):
+            tests[rule] = ""
     return tests, defined
 
 
@@ -96,6 +98,8 @@ def check_cell(rule: str, cell: str, defined: set[str], functions: set[str], fil
 
 def check(spec_text: str, test_root: pathlib.Path) -> list[str]:
     tests, defined = parse_rules(spec_text)
+    if not defined:
+        return ["no rules found"]
     functions, files, invariants = collect_tests(test_root)
     problems = []
     for rule, cell in tests.items():
